@@ -17,7 +17,6 @@ void PrintPattern(int pattern[3][3])
     cout << endl;
 }
 
-
 void PrintSudoku(int sudoku[9][9])
 {
     // Вывод массива на экран
@@ -140,6 +139,17 @@ void CenterGen(int (&pattern)[3][3], int k)
     
 }
 
+void UsePattern(int (&pattern)[3][3], int (&sudoku)[9][9], int rowNum, int collumnNum)
+{
+    for(int i = rowNum; i < rowNum + 3; i++)
+    {
+        for(int j = collumnNum; j < collumnNum + 3; j++)
+        {
+            sudoku[i][j] *= pattern[i % 3][j % 3];
+        }
+    }
+}
+
 void RollPattern(int (&pattern)[3][3])
 {
     int temp = pattern[0][0];
@@ -153,6 +163,8 @@ void RollPattern(int (&pattern)[3][3])
     pattern[1][2] = pattern[2][1];
     pattern[2][1] = pattern[1][0];
     pattern[1][0] = temp;
+
+    
 }
 
 int main() {
@@ -197,10 +209,6 @@ int main() {
         {1, 1, 1}
     };
 
-
-    cout << "initial sudoku: " << endl;
-    PrintSudoku(initialSudoku);
-
     int newSudoku[9][9] {};
     for (int i = 0; i < 9; i++)
     {
@@ -209,7 +217,6 @@ int main() {
             newSudoku[i][j] = initialSudoku[i][j];
         }
     }
-
 
     for (int i = 0; i < 9; i += 3)
     {
@@ -224,9 +231,6 @@ int main() {
         ShuffleRow(newSudoku, i + r1, i + r2);
     }
 
-    cout << "rows shuffled" << endl;
-    PrintSudoku(newSudoku);
-
     for(int i = 0; i < 9; i += 3)
     {
         uint8_t r3 = distrib3(gen);
@@ -238,8 +242,7 @@ int main() {
         }
         ShuffleCollum(newSudoku, i + r3, i + r4);
     }
-    
-    cout << "collumns shuffled" << endl;
+
     PrintSudoku(newSudoku);
     
     int easy[6][3] = {  //[i][0] - угол, [i][1] - ребро, [i][2] - центр
@@ -274,19 +277,37 @@ int main() {
 
     PatternGen(cornerPattern, rd, gen, distrib3, easy[0][0]);
     PatternGen(edgePattern, rd, gen, distrib3, easy[0][1]);
-    CenterGen(centerPattern, easy[0][2]);
+    CenterGen(centerPattern, easy[2][2]);
 
     PrintPattern(cornerPattern);
-    PrintPattern(edgePattern);
-    PrintPattern(centerPattern);
+    RollPattern(cornerPattern);
 
-    for(int i = 0; i < 3; i++)
+    PrintPattern(cornerPattern);
+    for(int i = 0; i < 9; i += 3)
     {
-        for(int j = 0; j < 3; j++)
+        for(int j = 0; j < 9; j += 3)
         {
-            newSudoku[i][j] *= cornerPattern[i][j];
+            if(j == 3 && i == 3)
+            {
+                UsePattern(centerPattern, newSudoku, i, j);
+            }
+            else if((j == 0 && i == 0) || 
+                    (j == 0 && i == 6) ||
+                    (j == 6 && i == 0) ||
+                    (j == 6 && i == 6))
+            {
+                UsePattern(cornerPattern, newSudoku, i, j);
+                RollPattern(cornerPattern);
+                PrintPattern(cornerPattern);
+            }
+            else
+            {
+                UsePattern(edgePattern, newSudoku, i, j);
+                RollPattern(edgePattern);
+            }
         }
     }
+
     PrintSudoku(newSudoku);
 
     return 0;
